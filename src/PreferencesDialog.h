@@ -27,6 +27,6 @@
 class PreferencesDialog : public PreferencesDialogBase
 {
 public:
-    PreferencesDialog( wxWindow *parent ) : PreferencesDialogBase( parent ) {}
+    PreferencesDialog( wxWindow *parent );
     void OnAboutAuthor( wxCommandEvent& event );
 };

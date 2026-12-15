@@ -57,7 +57,7 @@ extern "C" DECL_EXP void destroy_pi(opencpn_plugin* p)
 //-----------------------------------------------------------------------------
 
 chartscale_pi::chartscale_pi(void *ppimgr)
-    :opencpn_plugin_118(ppimgr)
+    :opencpn_plugin_118(ppimgr), m_pChartScaleDialog(NULL)
 {
     // Create the PlugIn icons
     initialize_images();
@@ -83,6 +83,7 @@ bool chartscale_pi::DeInit(void)
     SaveConfig();
 
     delete m_pChartScaleDialog;
+    m_pChartScaleDialog = NULL;
 
     return true;
 }
@@ -141,7 +142,8 @@ wxString chartscale_pi::GetLongDescription()
 
 void chartscale_pi::SetCurrentViewPort(PlugIn_ViewPort &vp)
 {
-    m_pChartScaleDialog->SetVP(vp);
+    if(m_pChartScaleDialog)
+        m_pChartScaleDialog->SetVP(vp);
 }
 
 void chartscale_pi::ShowPreferencesDialog( wxWindow* parent )
@@ -166,6 +168,8 @@ void chartscale_pi::ShowPreferencesDialog( wxWindow* parent )
     delete m_pChartScaleDialog;
     m_pChartScaleDialog = new ChartScaleDialog(GetOCPNCanvasWindow(), *this, p, m_size,
                                                m_transparency, m_style, m_orientation, m_lastbutton);
+    // the new dialog gets its view when the chart is drawn
+    GetOCPNCanvasWindow()->Refresh();
 }
 
 void chartscale_pi::SetColorScheme(PI_ColorScheme cs)

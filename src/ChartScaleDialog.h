@@ -32,10 +32,13 @@ public:
 
     void SetVP( PlugIn_ViewPort &vp );
     void OnScale( wxScrollEvent& event );
-    void OnScaleClicked( wxMouseEvent& event );
+    void OnScaleMouse( wxMouseEvent& event );
+    void OnScaleCaptureLost( wxMouseCaptureLostEvent& event );
     void OnLast( wxCommandEvent& event );
         
 private:
+    void ApplyScale();
+
     wxSlider *m_sScale;
     chartscale_pi &m_chartscale_pi;
     PlugIn_ViewPort m_vp;

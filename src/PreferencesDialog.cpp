@@ -27,6 +27,15 @@
 #include "ChartScaleUI.h"
 #include "chartscale_pi.h"
 #include "PreferencesDialog.h"
+#include "DpiCompat.h"
+
+PreferencesDialog::PreferencesDialog( wxWindow *parent )
+    : PreferencesDialogBase( parent )
+{
+    // created with a fixed minimum of 60 pixels
+    m_sTransparency->SetMinSize(ScaleFromDIP(this, wxSize(60, -1)));
+    GetSizer()->Fit(this);
+}
 
 void PreferencesDialog::OnAboutAuthor( wxCommandEvent& event )
 {
