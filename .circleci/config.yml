@@ -30,7 +30,7 @@ parameters:
 # (ci/circleci_jobs.py: every job with a deploy-code step), and
 # publication-contracts checks that every workflow builds the same jobs.
 #
-#   build-android-arm64, build-android-armhf
+#   build-android-arm64
 #   build-macos-universal
 #   build-msvc-wx32-2022, build-msvc-wx33-win64
 #   build-flatpak-x86_64-<sdk>, build-flatpak-aarch64-<sdk>   sdk: 22.08 24.08 25.08 26.08
@@ -74,8 +74,6 @@ workflows:
         jobs:
           - build-android-arm64:
               <<: *std-filters
-          - build-android-armhf:
-              <<: *std-filters
           - build-macos-universal:
               <<: *std-filters
           - build-msvc-wx32-2022:
@@ -107,7 +105,6 @@ workflows:
           - publication-stage:
               requires: &all-builds
                 - build-android-arm64
-                - build-android-armhf
                 - build-macos-universal
                 - build-msvc-wx32-2022
                 - build-msvc-wx33-win64
@@ -131,8 +128,6 @@ workflows:
           - publication-preflight:
               <<: *release-filters
           - build-android-arm64:
-              <<: *release-filters
-          - build-android-armhf:
               <<: *release-filters
           - build-macos-universal:
               <<: *release-filters
@@ -167,7 +162,6 @@ workflows:
                 - publication-contracts
                 - publication-preflight
                 - build-android-arm64
-                - build-android-armhf
                 - build-macos-universal
                 - build-msvc-wx32-2022
                 - build-msvc-wx33-win64
@@ -207,8 +201,6 @@ workflows:
         unless: << pipeline.parameters.only >>
         jobs:
           - build-android-arm64:
-              <<: *tag-filters
-          - build-android-armhf:
               <<: *tag-filters
           - build-macos-universal:
               <<: *tag-filters
@@ -255,7 +247,6 @@ workflows:
         when: << pipeline.parameters.only >>
         jobs:
           - build-android-arm64
-          - build-android-armhf
           - build-macos-universal
           - build-msvc-wx32-2022
           - build-msvc-wx33-win64
@@ -331,15 +322,29 @@ commands:
                 - store_artifacts:
                     path: publish
     retain-artifacts:
-        # Master release (weather_routing_pi's retain-artifacts): keep this job's
-        # tarball and XML exactly as built, for stage-publication. Nothing is changed
-        # or uploaded here.
+        # Master release (from weather_routing_pi's retain-artifacts): keep this job's
+        # tarball and XML for stage-publication. The XML is also added to the tarball
+        # as metadata.xml, so a tarball downloaded from this job's Artifacts tab can be
+        # imported into OpenCPN. stage-publication replaces it with the final XML, which
+        # has the Cloudsmith URL. Nothing is uploaded here.
         steps:
             - run:
                 name: Retain the package for the release
                 command: |
+                  set -e
                   mkdir -p "artifacts/$CIRCLE_JOB/package"
                   cp build/*.tar.gz build/*.xml "artifacts/$CIRCLE_JOB/package/"
+                  # COPYFILE_DISABLE: no ._metadata.xml from macOS tar.
+                  export COPYFILE_DISABLE=1
+                  mkdir embed-metadata
+                  cp build/*.xml embed-metadata/metadata.xml
+                  for tarball in "artifacts/$CIRCLE_JOB/package"/*.tar.gz; do
+                    gzip -dc "$tarball" > embed-metadata/package.tar
+                    tar -rf embed-metadata/package.tar -C embed-metadata metadata.xml
+                    tar -tf embed-metadata/package.tar | grep -x metadata.xml
+                    gzip -c embed-metadata/package.tar > "$tarball"
+                  done
+                  rm -rf embed-metadata
                   ls -l "artifacts/$CIRCLE_JOB/package"
             - store_artifacts:
                 path: artifacts
@@ -582,20 +587,6 @@ jobs:
         - checkout
         - run: chmod a+x ci/*.sh
         - run: bash ci/circleci-build-android-arm64.sh
-        - deploy-code
-    build-android-armhf:
-        docker:
-        - image: cimg/android:2022.12-ndk
-        resource_class: large
-        environment:
-            OCPN_TARGET: android-armhf
-            DEPLOY_USE_ORB: true
-            INSTALL_PYTHON: true
-        steps:
-        - skip-unless-selected
-        - checkout
-        - run: chmod a+x ci/*.sh
-        - run: bash ci/circleci-build-android-armhf.sh
         - deploy-code
     build-macos-universal:
         macos:
