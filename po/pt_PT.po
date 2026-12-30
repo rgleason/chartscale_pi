@@ -64,3 +64,10 @@ msgstr ""
 msgid "About Author"
 msgstr ""
 
+#: src/PreferencesDialog.cpp
+msgid "Chart Scale Preferences"
+msgstr "Preferências da escala da carta"
+
+#: src/PreferencesDialog.cpp
+msgid "Width"
+msgstr "Largura"

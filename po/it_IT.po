@@ -67,3 +67,10 @@ msgstr "Ultimo Pulsante"
 msgid "About Author"
 msgstr "Sull'autore"
 
+#: src/PreferencesDialog.cpp
+msgid "Chart Scale Preferences"
+msgstr "Preferenze della scala della carta"
+
+#: src/PreferencesDialog.cpp
+msgid "Width"
+msgstr "Larghezza"

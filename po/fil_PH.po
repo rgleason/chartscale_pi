@@ -64,3 +64,10 @@ msgstr ""
 msgid "About Author"
 msgstr ""
 
+#: src/PreferencesDialog.cpp
+msgid "Chart Scale Preferences"
+msgstr "Mga Kagustuhan sa Iskala ng Tsart"
+
+#: src/PreferencesDialog.cpp
+msgid "Width"
+msgstr "Lapad"

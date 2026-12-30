@@ -64,3 +64,10 @@ msgstr "Viimeisin Painike"
 msgid "About Author"
 msgstr "Tietoa Tekijästä"
 
+#: src/PreferencesDialog.cpp
+msgid "Chart Scale Preferences"
+msgstr "Kartan mittakaavan asetukset"
+
+#: src/PreferencesDialog.cpp
+msgid "Width"
+msgstr "Leveys"

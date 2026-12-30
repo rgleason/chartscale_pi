@@ -1,5 +1,4 @@
 src/chartscale_pi.cpp
 src/ChartScaleDialog.cpp
 src/PreferencesDialog.cpp
-src/ChartScaleUI.cpp
 src/icons.cpp

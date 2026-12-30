@@ -67,3 +67,10 @@ msgstr "Último botón"
 msgid "About Author"
 msgstr "Acerca del autor"
 
+#: src/PreferencesDialog.cpp
+msgid "Chart Scale Preferences"
+msgstr "Preferencias de la escala de la carta"
+
+#: src/PreferencesDialog.cpp
+msgid "Width"
+msgstr "Ancho"

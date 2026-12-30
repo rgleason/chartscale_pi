@@ -28,28 +28,35 @@
 #define _CHARTSCALEPI_H_
 
 #include <wx/wx.h>
+#include <wx/fileconf.h>
+#include <wx/weakref.h>
 
 #include "version.h"
-
-//#define     MY_API_VERSION_MAJOR    1
-//#define     MY_API_VERSION_MINOR    9
+#include "ocpn_plugin.h"
 
 #define ABOUT_AUTHOR_URL "http://seandepagnier.users.sourceforge.net"
 
-#include <wx/fileconf.h>
-#include "ocpn_plugin.h"
-
-#define CHARTSCALE_TOOL_POSITION -1          // Request default positioning of toolbar tool
-
-//----------------------------------------------------------------------------------------------------------
-//    The PlugIn Class Definition
-//----------------------------------------------------------------------------------------------------------
-
 class ChartScaleDialog;
+class PreferencesDialog;
+
+// What can be set in the preferences. Sizes are for a 96 DPI display, and are
+// scaled to the real one.
+struct ChartScaleSettings
+{
+    enum { MAX_TRANSPARENCY = 80, MIN_LENGTH = 20, MAX_LENGTH = 500, MIN_WIDTH = 16, MAX_WIDTH = 100 };
+
+    int transparency; // percent
+    int length, width;
+    bool vertical, titleBar, lastButton;
+
+    void Limit();
+};
+
 class chartscale_pi : public wxEvtHandler, public opencpn_plugin_118
 {
 public:
     chartscale_pi( void *ppimgr );
+    ~chartscale_pi();
 
 //  The required PlugIn Methods
     int Init( void );
@@ -59,8 +66,8 @@ public:
     int GetAPIVersionMinor();
     int GetPlugInVersionMajor();
     int GetPlugInVersionMinor();
-    int GetPlugInVersionPatch();	  
-    int GetPlugInVersionPost();	
+    int GetPlugInVersionPatch();
+    int GetPlugInVersionPost();
     wxBitmap *GetPlugInBitmap();
     wxString GetCommonName();
     wxString GetShortDescription();
@@ -71,17 +78,28 @@ public:
     void ShowPreferencesDialog( wxWindow* parent );
     void SetColorScheme(PI_ColorScheme cs);
 
-private:
-
-    bool LoadConfig( void );
+//  For the windows of the plugin
+    const ChartScaleSettings &GetSettings() const { return m_settings; }
+    void Apply(const ChartScaleSettings &settings); // shows them at once
+    void SetSize(int length, int width);            // the user has resized the scale
+    void SetPosition(const wxPoint &position);      // ... or has moved it
+    void PreferencesLater();                        // the menu button
     bool SaveConfig( void );
 
-    ChartScaleDialog *m_pChartScaleDialog;
+private:
+    bool LoadConfig( void );
+    void ShowScale();
 
-    int m_transparency, m_size;
-    long m_style, m_orientation;
+    // Both belong to a window of OpenCPN, which can destroy them
+    wxWeakRef<wxDialog> m_scaleWindow, m_preferencesWindow;
+    ChartScaleDialog *Scale() const;
+    PreferencesDialog *Preferences() const;
+
+    bool m_active; // between Init and DeInit
+    PI_ColorScheme m_scheme;
+    ChartScaleSettings m_settings;
     wxPoint m_position;
-    bool m_lastbutton;
+    wxBitmap m_panelBitmap;
 };
 
 #endif

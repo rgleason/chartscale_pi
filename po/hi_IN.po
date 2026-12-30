@@ -64,3 +64,10 @@ msgstr ""
 msgid "About Author"
 msgstr ""
 
+#: src/PreferencesDialog.cpp
+msgid "Chart Scale Preferences"
+msgstr "चार्ट स्केल प्राथमिकताएँ"
+
+#: src/PreferencesDialog.cpp
+msgid "Width"
+msgstr "चौड़ाई"

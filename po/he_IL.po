@@ -64,3 +64,10 @@ msgstr ""
 msgid "About Author"
 msgstr ""
 
+#: src/PreferencesDialog.cpp
+msgid "Chart Scale Preferences"
+msgstr "העדפות קנה מידה של המפה"
+
+#: src/PreferencesDialog.cpp
+msgid "Width"
+msgstr "רוחב"

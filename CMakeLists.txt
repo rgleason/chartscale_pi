@@ -71,9 +71,9 @@ set(LONG_DESCRIPTION "Provide a slider to adjust chart scale")
 
 set(VERSION_MAJOR "0")
 set(VERSION_MINOR "3")
-set(VERSION_PATCH "17")
+set(VERSION_PATCH "18")
 set(VERSION_TWEAK "0")
-set(VERSION_DATE "27/12/2026")#DD/MM/YYYY format
+set(VERSION_DATE "30/12/2026")#DD/MM/YYYY format
 set(OCPN_MIN_VERSION "ov58")
 
 set(OCPN_API_VERSION_MAJOR "1")
@@ -174,7 +174,8 @@ SET(SRCS
     src/chartscale_pi.cpp
     src/ChartScaleDialog.cpp
     src/PreferencesDialog.cpp
-    src/ChartScaleUI.cpp
+    src/android_dialog.cpp
+    src/touch_controls.cpp
     src/icons.cpp
 )
 

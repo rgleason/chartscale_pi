@@ -64,3 +64,10 @@ msgstr ""
 msgid "About Author"
 msgstr ""
 
+#: src/PreferencesDialog.cpp
+msgid "Chart Scale Preferences"
+msgstr "해도 축척 환경설정"
+
+#: src/PreferencesDialog.cpp
+msgid "Width"
+msgstr "너비"

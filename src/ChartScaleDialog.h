@@ -24,23 +24,58 @@
  ***************************************************************************
  */
 
-class ChartScaleDialog : public ChartScaleDialogBase
+#ifndef _CHARTSCALEDIALOG_H_
+#define _CHARTSCALEDIALOG_H_
+
+#include <wx/wx.h>
+
+#include "chartscale_pi.h"
+
+// The scale beside the chart: a menu button for the preferences at its top or
+// left end, a slider, a button for the previous scale and a corner for resizing.
+// All of it is drawn by the plugin, the title bar too, so that it follows the
+// colour scheme and the display, and can be used with a finger on Android.
+class ChartScaleDialog : public wxDialog
 {
 public:
-    ChartScaleDialog( wxWindow *parent, chartscale_pi &_chartscale_pi, wxPoint position, int size,
-                      int transparency, long style, long orientation, bool lastbutton );
+    ChartScaleDialog( wxWindow *parent, chartscale_pi &plugin, const wxPoint &position );
 
     void SetVP( PlugIn_ViewPort &vp );
-    void OnScale( wxScrollEvent& event );
-    void OnScaleMouse( wxMouseEvent& event );
-    void OnScaleCaptureLost( wxMouseCaptureLostEvent& event );
-    void OnLast( wxCommandEvent& event );
-        
-private:
-    void ApplyScale();
+    void UpdateSettings(); // they have changed
+    void SetColorScheme( PI_ColorScheme cs );
 
-    wxSlider *m_sScale;
-    chartscale_pi &m_chartscale_pi;
+private:
+    enum Part { NONE, TITLE, CLOSE, MENU, SLIDER, LAST, GRIP };
+
+    int Px( int dip ) const;
+    void Arrange();
+    void PutOnScreen( wxRect rect );
+    wxString LastLabel( wxDC &dc ) const;
+    Part PartAt( const wxPoint &at ) const;
+
+    void Press( const wxPoint &at );  // on the screen
+    void Drag( const wxPoint &by );
+    void Release();
+    void DragSlider( const wxPoint &at );
+    void SetValue( int value );       // by the user: changes the chart
+    void JumpToLast();
+    void OnPaint( wxPaintEvent& event );
+
+    chartscale_pi &m_plugin;
+    wxPanel *m_panel;
+    wxRect m_title, m_close, m_menu, m_slider, m_last, m_grip;
+    PI_ColorScheme m_scheme;
+
+    Part m_pressed;
+    bool m_moved;
+    wxPoint m_pressAt;
+    wxRect m_startRect;
+    int m_startLength, m_startWidth;
+    wxLongLong m_released;
+
+    int m_value;
     PlugIn_ViewPort m_vp;
     double m_lastppm;
 };
+
+#endif

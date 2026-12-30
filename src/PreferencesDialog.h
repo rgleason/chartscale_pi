@@ -24,9 +24,44 @@
  ***************************************************************************
  */
 
-class PreferencesDialog : public PreferencesDialogBase
+#ifndef _PREFERENCESDIALOG_H_
+#define _PREFERENCESDIALOG_H_
+
+#include <wx/wx.h>
+#include <wx/spinctrl.h>
+
+#include "chartscale_pi.h"
+#include "touch_controls.h"
+
+// Every change is shown on the scale at once. Cancel and the X undo them.
+class PreferencesDialog : public wxDialog
 {
 public:
-    PreferencesDialog( wxWindow *parent );
-    void OnAboutAuthor( wxCommandEvent& event );
+    PreferencesDialog( wxWindow *parent, chartscale_pi &plugin );
+
+    void ShowSize( const ChartScaleSettings &settings ); // changed with the mouse
+    void UpdateColours();
+
+private:
+#ifdef OWN_TITLE_ROW
+    typedef android_dialog::TouchSlider Slider;
+    typedef android_dialog::TouchNumber Number;
+    android_dialog::TitleRow *m_header;
+#else
+    typedef wxSlider Slider;
+    typedef wxSpinCtrl Number;
+#endif
+    Slider *NewSlider( wxWindow *parent, int value, int min, int max );
+    Number *NewNumber( wxWindow *parent, int value, int min, int max );
+    void Changed();
+    void Finish( bool ok );
+
+    chartscale_pi &m_plugin;
+    const ChartScaleSettings m_before;
+    Slider *m_transparency;
+    wxChoice *m_orientation;
+    Number *m_length, *m_width;
+    wxCheckBox *m_titleBar, *m_lastButton;
 };
+
+#endif
