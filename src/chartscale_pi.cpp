@@ -122,6 +122,9 @@ bool chartscale_pi::DeInit(void)
     DeletePendingEvents();
     DeleteNow(m_preferencesWindow);
     DeleteNow(m_scaleWindow);
+#ifdef OWN_TITLE_ROW
+    android_dialog::ReleaseTouch();
+#endif
 
     return true;
 }

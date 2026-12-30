@@ -66,6 +66,12 @@ private:
 // The corner to drag for resizing
 wxWindow* NewResizeGrip(wxWindow* parent, const Frame& frame);
 
+// Call at the end of DeInit(), after the windows were deleted. Android's
+// wxWidgets deletes the Qt part of a window only later, when OpenCPN has
+// unloaded the plugin already. What the plugin has added to it to follow a
+// finger must be gone by then, or OpenCPN crashes.
+void ReleaseTouch();
+
 // Keeps the window from taking drags that are meant for the header bar
 void IgnorePan(wxWindow* window);
 
