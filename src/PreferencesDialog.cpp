@@ -74,9 +74,9 @@ PreferencesDialog::PreferencesDialog( wxWindow *parent, chartscale_pi &plugin )
     m_width = NewNumber( page, s.width, ChartScaleSettings::MIN_WIDTH, ChartScaleSettings::MAX_WIDTH );
     row( _("Width"), m_width, false );
 
-    m_titleBar = new wxCheckBox( page, wxID_ANY, _("Show Title Bar") );
+    m_titleBar = new Check( page, wxID_ANY, _("Show Title Bar") );
     m_titleBar->SetValue( s.titleBar );
-    m_lastButton = new wxCheckBox( page, wxID_ANY, _("Last Button") );
+    m_lastButton = new Check( page, wxID_ANY, _("Last Button") );
     m_lastButton->SetValue( s.lastButton );
 
     wxBoxSizer *contents = new wxBoxSizer( wxVERTICAL );

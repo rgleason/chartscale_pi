@@ -46,10 +46,12 @@ private:
 #ifdef OWN_TITLE_ROW
     typedef android_dialog::TouchSlider Slider;
     typedef android_dialog::TouchNumber Number;
+    typedef android_dialog::TouchCheck Check;
     android_dialog::TitleRow *m_header;
 #else
     typedef wxSlider Slider;
     typedef wxSpinCtrl Number;
+    typedef wxCheckBox Check;
 #endif
     Slider *NewSlider( wxWindow *parent, int value, int min, int max );
     Number *NewNumber( wxWindow *parent, int value, int min, int max );
@@ -61,7 +63,7 @@ private:
     Slider *m_transparency;
     wxChoice *m_orientation;
     Number *m_length, *m_width;
-    wxCheckBox *m_titleBar, *m_lastButton;
+    Check *m_titleBar, *m_lastButton;
 };
 
 #endif

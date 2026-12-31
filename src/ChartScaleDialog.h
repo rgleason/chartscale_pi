@@ -50,7 +50,8 @@ private:
     int Px( int dip ) const;
     void Arrange();
     void PutOnScreen( wxRect rect );
-    wxString LastLabel( wxDC &dc ) const;
+    wxSize Measure( const wxString &text ) const;
+    wxString LastLabel() const;
     Part PartAt( const wxPoint &at ) const;
 
     void Press( const wxPoint &at );  // on the screen

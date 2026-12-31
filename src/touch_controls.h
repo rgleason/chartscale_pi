@@ -1,5 +1,5 @@
 // Controls and dialogs for Android that are large enough for a finger: a
-// slider, a number with - and + buttons, a colour picker and a font dialog.
+// slider, a number with - and + buttons, a check box, a colour picker and a font dialog.
 //
 // They send the same events as wxSlider, wxSpinCtrl and wxColourPickerCtrl, and
 // have the same functions as far as the plugin uses them. See android_dialog.h
@@ -57,6 +57,20 @@ private:
   int m_value, m_min, m_max;
   int m_direction;
   int m_repeats;
+};
+
+// A check box: all of it can be tapped, the label too. Sends wxEVT_CHECKBOX.
+class TouchCheck : public TouchControl {
+public:
+  TouchCheck(wxWindow* parent, wxWindowID id, const wxString& label);
+  bool GetValue() const { return m_value; }
+  void SetValue(bool value);  // sends no event
+
+private:
+  void OnPaint(wxPaintEvent& event);
+
+  wxString m_label;
+  bool m_value;
 };
 
 // Shows a colour, and opens a ColourDialog when it is tapped. Sends

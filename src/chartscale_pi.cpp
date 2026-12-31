@@ -142,8 +142,17 @@ void chartscale_pi::ShowScale()
         // it gets its view when the chart is drawn
         canvas->Refresh();
     }
-    if(!m_scaleWindow->IsShown())
+    if(!m_scaleWindow->IsShown()) {
+#ifdef OWN_TITLE_ROW
+        // Android's wxWidgets has no ShowWithoutActivating(): it does nothing
+        m_scaleWindow->Show();
+#else
         m_scaleWindow->ShowWithoutActivating();
+#endif
+    }
+#ifdef OWN_TITLE_ROW
+    m_scaleWindow->Raise();
+#endif
 }
 
 int chartscale_pi::GetAPIVersionMajor()

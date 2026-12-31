@@ -106,6 +106,51 @@ void TouchSlider::OnPaint(wxPaintEvent&) {
   dc.DrawRoundedRectangle(x, (size.y - height) / 2, knob, height, h / 4);
 }
 
+// ----------------------------------------------------------------- TouchCheck
+
+TouchCheck::TouchCheck(wxWindow* parent, wxWindowID id, const wxString& label)
+    : TouchControl(parent, id), m_label(label), m_value(false) {
+  const int h = LineHeight();
+  // The box is as high as the buttons, with room around it for a finger
+  SetMinSize(wxSize(TextSize(label).x + 3 * h, 2 * h));
+  Bind(wxEVT_PAINT, &TouchCheck::OnPaint, this);
+  OnTap(this, [this]() {
+    m_value = !m_value;
+    RepaintNow(this);
+    wxCommandEvent event(wxEVT_CHECKBOX, GetId());
+    event.SetEventObject(this);
+    event.SetInt(m_value);
+    ProcessWindowEvent(event);
+  });
+}
+
+void TouchCheck::SetValue(bool value) {
+  m_value = value;
+  Refresh();
+}
+
+void TouchCheck::OnPaint(wxPaintEvent&) {
+  wxPaintDC dc(this);
+  const Colours c = OpenCPNColours();
+  const wxSize size = GetClientSize();
+  const int h = LineHeight(), box = 8 * h / 5, line = LineWidth();
+  Clear(dc, size, c);
+  const wxRect r(line, (size.y - box) / 2, box, box);
+  const wxColour blue(0, 0x78, 0xd7);
+  dc.SetPen(wxPen(m_value ? blue : c.text, wxMax(2, line)));
+  dc.SetBrush(wxBrush(m_value ? blue : c.field));
+  dc.DrawRoundedRectangle(r, h / 6);
+  if (m_value) {
+    dc.SetPen(wxPen(*wxWHITE, wxMax(2, h / 5)));
+    dc.DrawLine(r.x + box / 4, r.y + box / 2, r.x + 9 * box / 20, r.y + 7 * box / 10);
+    dc.DrawLine(r.x + 9 * box / 20, r.y + 7 * box / 10, r.x + 3 * box / 4, r.y + 3 * box / 10);
+  }
+  SetDialogFont(dc);
+  dc.SetTextForeground(c.text);
+  dc.SetBackgroundMode(wxTRANSPARENT);
+  dc.DrawText(m_label, r.GetRight() + h / 2, (size.y - dc.GetTextExtent(m_label).y) / 2);
+}
+
 // ---------------------------------------------------------------- TouchNumber
 
 class TouchNumber::Button : public TouchControl {

@@ -71,7 +71,7 @@ set(LONG_DESCRIPTION "Provide a slider to adjust chart scale")
 
 set(VERSION_MAJOR "0")
 set(VERSION_MINOR "3")
-set(VERSION_PATCH "19")
+set(VERSION_PATCH "20")
 set(VERSION_TWEAK "0")
 set(VERSION_DATE "30/12/2026")#DD/MM/YYYY format
 set(OCPN_MIN_VERSION "ov58")

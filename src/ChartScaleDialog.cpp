@@ -31,6 +31,7 @@
 
 #include <wx/dcbuffer.h>
 #include <wx/display.h>
+#include <wx/tokenzr.h>
 
 // Meters per pixel
 static const double scales[] = {.5, 1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384};
@@ -145,10 +146,31 @@ int ChartScaleDialog::Px( int dip ) const
 #endif
 }
 
-wxString ChartScaleDialog::LastLabel( wxDC &dc ) const
+// OpenCPN's dialog font. On Android a window does not return the font it was
+// given.
+static wxFont DialogFont( const wxWindow *window )
+{
+    const wxFont *font = GetOCPNScaledFont_PlugIn(_T("Dialog"), 0);
+    return font && font->IsOk() ? *font : window->GetFont();
+}
+
+wxSize ChartScaleDialog::Measure( const wxString &text ) const
+{
+    const wxFont font = DialogFont(m_panel);
+    wxSize size;
+    wxStringTokenizer lines(text, _T("\n"));
+    while(lines.HasMoreTokens()) {
+        int x = 0, y = 0;
+        m_panel->GetTextExtent(lines.GetNextToken(), &x, &y, NULL, NULL, &font);
+        size = wxSize(wxMax(size.x, x), size.y + y);
+    }
+    return size;
+}
+
+wxString ChartScaleDialog::LastLabel() const
 {
     // From top to bottom if there is not enough room
-    if(m_plugin.GetSettings().vertical && dc.GetTextExtent(_("Last")).x + Px(4) > Px(m_plugin.GetSettings().width))
+    if(m_plugin.GetSettings().vertical && Measure(_("Last")).x + Px(4) > Px(m_plugin.GetSettings().width))
         return _("L\na\ns\nt");
     return _("Last");
 }
@@ -164,11 +186,9 @@ void ChartScaleDialog::Arrange()
     const int thick = Px(s.width), length = Px(s.length);
     const int menu = wxMax(title, wxMin(thick, Px(32)));
     const int top = s.titleBar ? title : 0;
-    wxClientDC dc(m_panel);
-    dc.SetFont(m_panel->GetFont());
     wxSize last;
     if(s.lastButton)
-        last = dc.GetMultiLineTextExtent(LastLabel(dc)) + wxSize(Px(8), Px(8));
+        last = Measure(LastLabel()) + wxSize(Px(8), Px(8));
 
     wxSize size;
     int at;
@@ -233,6 +253,12 @@ void ChartScaleDialog::SetVP( PlugIn_ViewPort &vp )
 {
     if(!(vp.view_scale_ppm > 0))
         return;
+
+#ifdef OWN_TITLE_ROW
+    // OpenCPN can show its own window after this one while it starts
+    if(!(m_vp.view_scale_ppm > 0))
+        CallAfter([this]() { if(IsShown()) Raise(); });
+#endif
 
     // zero until the first view arrives
     if(m_vp.view_scale_ppm > 0 && m_vp.view_scale_ppm != vp.view_scale_ppm)
@@ -397,7 +423,7 @@ void ChartScaleDialog::OnPaint( wxPaintEvent& )
     dc.SetPen(wxPen(Blend(back, text, .5), wxMax(1, Px(1))));
     dc.SetBrush(wxBrush(back));
     dc.DrawRectangle(0, 0, size.x, size.y);
-    dc.SetFont(m_panel->GetFont());
+    dc.SetFont(DialogFont(m_panel));
     dc.SetTextForeground(text);
     dc.SetBackgroundMode(wxBRUSHSTYLE_TRANSPARENT);
 
@@ -460,7 +486,7 @@ void ChartScaleDialog::OnPaint( wxPaintEvent& )
 
     if(s.lastButton) {
         dc.SetTextForeground(m_lastppm > 0 ? text : Blend(back, text, .5));
-        dc.DrawLabel(LastLabel(dc), m_last, wxALIGN_CENTER);
+        dc.DrawLabel(LastLabel(), m_last, wxALIGN_CENTER);
     }
 
     // The corner for resizing
